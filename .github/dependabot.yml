@@ -2,6 +2,7 @@ version: 2
 updates:
   - package-ecosystem: composer
     directory: "/"
+    versioning-strategy: increase
     schedule:
       interval: monthly
       time: "07:00"
@@ -18,6 +19,7 @@ updates:
 
   - package-ecosystem: npm
     directory: "/"
+    versioning-strategy: increase
     schedule:
       interval: monthly
       time: "07:00"
