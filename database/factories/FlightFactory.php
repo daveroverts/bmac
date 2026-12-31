@@ -18,6 +18,7 @@ class FlightFactory extends Factory
      *
      * @var string
      */
+    #[\Override]
     protected $model = Flight::class;
 
     /**

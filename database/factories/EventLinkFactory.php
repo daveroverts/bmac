@@ -18,6 +18,7 @@ class EventLinkFactory extends Factory
      *
      * @var string
      */
+    #[\Override]
     protected $model = EventLink::class;
 
     /**

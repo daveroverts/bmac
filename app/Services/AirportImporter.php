@@ -89,13 +89,13 @@ class AirportImporter
     private function parse(string $csv): Collection
     {
         $lines = preg_split('/\r\n|\r|\n/', trim($csv)) ?: [];
-        $header = str_getcsv((string) array_shift($lines));
+        $header = str_getcsv((string) array_shift($lines), escape: '\\');
         $column = array_flip($header);
 
         return collect($lines)
             ->filter(fn (string $line): bool => trim($line) !== '')
             ->mapWithKeys(function (string $line) use ($column): array {
-                $cols = str_getcsv($line);
+                $cols = str_getcsv($line, escape: '\\');
                 $icao = strtoupper($cols[$column['icao']] ?? '');
 
                 return [$icao => [

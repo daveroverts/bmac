@@ -23,7 +23,7 @@ it('imports airports from a CSV file', function (): void {
         "KSEA,SEA,Seattle Tacoma Intl,Seattle,,US,433,47.449,-122.309306,America/Los_Angeles,\n"
     );
 
-    (new AirportsImport())->import($file, 'local');
+    new AirportsImport()->import($file, 'local');
 
     $this->assertDatabaseHas('airports', [
         'icao' => 'EGLL',
@@ -46,7 +46,7 @@ it('skips rows that already exist or fail validation', function (): void {
         "EGLL,LHR,London Heathrow,London,,GB,83,51.4706,-0.461941,Europe/London,\n"
     );
 
-    (new AirportsImport())->import($file, 'local');
+    new AirportsImport()->import($file, 'local');
 
     $this->assertDatabaseHas('airports', ['icao' => 'EGLL']);
     $this->assertDatabaseMissing('airports', ['icao' => 'ZZZZ']);

@@ -19,6 +19,7 @@ class BookingFactory extends Factory
      *
      * @var string
      */
+    #[\Override]
     protected $model = Booking::class;
 
     /**

@@ -31,7 +31,7 @@ class ImportAirportsJob implements ShouldQueue, ShouldBeUnique
             file_get_contents(AirportImporter::SOURCE_URL)
         );
 
-        (new AirportsImport())->import($file, 'local');
+        new AirportsImport()->import($file, 'local');
 
         Storage::disk('local')->delete($file);
     }

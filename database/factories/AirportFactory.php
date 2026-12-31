@@ -17,6 +17,7 @@ class AirportFactory extends Factory
      *
      * @var string
      */
+    #[\Override]
     protected $model = Airport::class;
 
     /**

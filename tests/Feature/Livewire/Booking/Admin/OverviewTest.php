@@ -650,7 +650,7 @@ it('rejects a flight level longer than three digits', function (): void {
 it('shows a dash in the change email for an empty value', function (): void {
     $booking = bookedBy($this->event);
 
-    $mail = (new BookingChanged($booking, collect([['name' => 'route', 'old' => null, 'new' => 'NEW ROUTE']])))->toMail($booking->user);
+    $mail = new BookingChanged($booking, collect([['name' => 'route', 'old' => null, 'new' => 'NEW ROUTE']]))->toMail($booking->user);
 
     expect((string) $mail->render())->toContain('NEW ROUTE')->toContain('(was -)');
 });
@@ -781,7 +781,7 @@ it('labels each flight in the change email for multiflights', function (): void 
 it('shows a dash for a cleared value in the change email', function (): void {
     $booking = bookedBy($this->event);
 
-    $html = (string) (new BookingChanged($booking, collect([['name' => 'route', 'old' => 'OLD ROUTE', 'new' => null]])))->toMail($booking->user)->render();
+    $html = (string) new BookingChanged($booking, collect([['name' => 'route', 'old' => 'OLD ROUTE', 'new' => null]]))->toMail($booking->user)->render();
 
     expect($html)->toMatch('/<strong[^>]*>-<\/strong>/')->not->toContain('**-**');
 });
