@@ -75,7 +75,7 @@ Before you begin, make sure you have a server with the following installed:
     - xmlreader
     - dom
     - libxml
-- NodeJS: LTS recommended (v26 at time of writing), minimum v22
+- NodeJS: LTS recommended (v26 at time of writing), minimum v24
 
 For local development,
 I recommend [Laravel Herd](https://herd.laravel.com).
