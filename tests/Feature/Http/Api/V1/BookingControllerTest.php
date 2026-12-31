@@ -103,3 +103,14 @@ it('does not include deprecation headers on v1 booking routes', function (): voi
         ->assertHeaderMissing('Deprecation')
         ->assertHeaderMissing('Sunset');
 });
+
+it('returns 404 for a single booking of an offline event', function (): void {
+    /** @var TestCase $this */
+
+    $event = Event::factory()->create(['is_online' => false]);
+    $booking = Booking::factory()->booked()->create(['event_id' => $event->id]);
+    Flight::factory()->create(['booking_id' => $booking->id]);
+
+    $this->getJson('/api/v1/bookings/' . $booking->uuid)
+        ->assertNotFound();
+});
