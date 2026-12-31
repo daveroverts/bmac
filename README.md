@@ -54,7 +54,7 @@ Connect Development Environment. Details can be found here: <https://github.com/
 
 Before you begin, make sure you have a server with the following installed:
 
-- PHP 8.3 or greater
+- PHP 8.5 or greater
 - PHP extensions:
   - [Laravel](https://laravel.com/docs/13.x/deployment#server-requirements)
     - Ctype PHP Extension

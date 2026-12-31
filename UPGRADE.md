@@ -1,5 +1,17 @@
 # Upgrade Guide
 
+## Upgrading from v6 to v7
+
+### PHP 8.3 and 8.4 Support Dropped
+
+PHP 8.3 and 8.4 are no longer supported. Please upgrade to PHP 8.5 or higher, then run `composer install`.
+
+**If you use Docker:**
+
+- The bundled Laravel Sail setup now uses PHP 8.5. Rebuild the image with `./vendor/bin/sail build --no-cache`.
+- If your fork uses its own PHP image, move it to PHP 8.5 or higher.
+- The bundled Sail setup (`docker-compose.yml` and `.devcontainer`) is deprecated and will be removed in a future major version.
+
 ## Upgrading from v5 to v6
 
 ### Node 20 Support Dropped
