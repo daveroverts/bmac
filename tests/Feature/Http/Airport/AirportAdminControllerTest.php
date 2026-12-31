@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Airport;
+use App\Models\Event;
 use App\Models\Flight;
 use App\Models\User;
 use Tests\TestCase;
@@ -131,6 +132,25 @@ it('allows admin users to delete airports', function (): void {
         'id' => $airport->id,
     ]);
 });
+
+it('does not delete an airport that is only used by an event', function (string $column): void {
+    /** @var TestCase $this */
+
+    /** @var User $admin */
+    $admin = User::factory()->admin()->create();
+
+    /** @var Airport $airport */
+    $airport = Airport::factory()->create();
+
+    Event::factory()->create([$column => $airport->id]);
+
+    $this->actingAs($admin)
+        ->from(route('admin.airports.index'))
+        ->delete(route('admin.airports.destroy', $airport))
+        ->assertRedirect(route('admin.airports.index'));
+
+    $this->assertDatabaseHas('airports', ['id' => $airport->id]);
+})->with(['departure' => 'dep', 'arrival' => 'arr']);
 
 it('allows admin users to update airports without changing icao or iata', function (): void {
     /** @var TestCase $this */

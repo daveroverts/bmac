@@ -106,6 +106,13 @@ class LoginController extends Controller
 
     protected function reserveAfterLogin(Booking $booking): RedirectResponse
     {
+        // The login link can be used before the booking window opens
+        if ($booking->event->startBooking > now()) {
+            flashMessage('danger', __('Danger'), __('Bookings will open at :time', ['time' => $booking->event->startBooking->format('d-m-Y Hi') . 'z']));
+
+            return to_route('events.bookings.index', $booking->event);
+        }
+
         // Booking window may have closed while the user was logging in
         if ($booking->event->endBooking < now()) {
             flashMessage('danger', __('Danger'), __('Bookings have been closed at :time', ['time' => $booking->event->endBooking->format('d-m-Y Hi') . 'z']));

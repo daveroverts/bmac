@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Models\Booking;
+use App\Models\Event;
 use App\Models\Flight;
 use Tests\TestCase;
 
@@ -29,4 +30,15 @@ it('includes deprecation headers on legacy booking routes', function (): void {
         ->assertOk()
         ->assertHeader('Deprecation', 'true')
         ->assertHeader('Sunset', 'Wed, 31 Dec 2026 23:59:59 GMT');
+});
+
+it('returns 404 for a legacy booking of an offline event', function (): void {
+    /** @var TestCase $this */
+
+    $event = Event::factory()->create(['is_online' => false]);
+    $booking = Booking::factory()->booked()->create(['event_id' => $event->id]);
+    Flight::factory()->create(['booking_id' => $booking->id]);
+
+    $this->getJson('/api/bookings/' . $booking->uuid)
+        ->assertNotFound();
 });

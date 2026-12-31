@@ -108,6 +108,39 @@ it('redirects to events bookings index when booking window is closed after login
     expect($flight->booking->user_id)->toBeNull();
 });
 
+it('does not reserve a booking after login when the booking window has not opened yet', function (): void {
+    /** @var TestCase $this */
+
+    auth()->logout();
+
+    /** @var User $user */
+    $user = User::factory()->create();
+
+    /** @var Event $event */
+    $event = Event::factory()->create([
+        'startBooking' => now()->addDay(),
+        'endBooking' => now()->addDays(2),
+    ]);
+
+    /** @var Flight $flight */
+    $flight = Flight::factory()->create([
+        'booking_id' => Booking::factory()->create([
+            'event_id' => $event->id,
+            'status' => BookingStatus::UNASSIGNED,
+        ])->id,
+    ]);
+
+    $this->instance(VatsimProvider::class, fakeProviderFor($user));
+
+    $this->withSession(['oauthstate' => 'test-state', 'booking' => $flight->booking->uuid])
+        ->get(route('login', ['code' => 'fake-code', 'state' => 'test-state']))
+        ->assertRedirect(route('events.bookings.index', $event));
+
+    $flight->booking->refresh();
+    expect($flight->booking->status)->toBe(BookingStatus::UNASSIGNED);
+    expect($flight->booking->user_id)->toBeNull();
+});
+
 it('redirects to bookings.show when session booking is already booked after login', function (): void {
     /** @var TestCase $this */
 

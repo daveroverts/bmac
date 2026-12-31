@@ -245,3 +245,58 @@ it('rolls the second Multi flights CTOT to the next day when it is earlier than 
     expect($flights[0]->ctot->format('Y-m-d H:i'))->toBe('2026-07-15 23:30')
         ->and($flights[1]->ctot->format('Y-m-d H:i'))->toBe('2026-07-16 00:30');
 });
+
+it('marks rows as invalid when an airport column is missing', function (EventType $eventType, string $csv): void {
+    Airport::factory()->create(['icao' => 'EHAM']);
+    Airport::factory()->create(['icao' => 'EGLL']);
+    $event = Event::factory()->create(['event_type_id' => $eventType->value]);
+
+    Livewire::test(Import::class, ['event' => $event])
+        ->set('file', importCsv($csv))
+        ->assertCount('rows', 1)
+        ->assertSet('selected', []);
+})->with([
+    'origin' => [EventType::ONEWAY, "destination,call_sign\nEGLL,KLM01\n"],
+    'destination' => [EventType::ONEWAY, "origin,call_sign\nEHAM,KLM01\n"],
+    'airport 1' => [EventType::MULTIFLIGHTS, "airport_2,airport_3\nEHAM,EGLL\n"],
+    'airport 2' => [EventType::MULTIFLIGHTS, "airport_1,airport_3\nEHAM,EGLL\n"],
+    'airport 3' => [EventType::MULTIFLIGHTS, "airport_1,airport_2\nEHAM,EGLL\n"],
+]);
+
+it('only accepts a flight level of up to three digits', function (): void {
+    Airport::factory()->create(['icao' => 'EHAM']);
+    Airport::factory()->create(['icao' => 'EGLL']);
+    $event = Event::factory()->create();
+
+    $file = importCsv(
+        "origin,destination,FL\n" .
+        "EHAM,EGLL,370\n" .
+        "EHAM,EGLL,\n" .
+        "EHAM,EGLL,FL370\n" .
+        "EHAM,EGLL,37000\n"
+    );
+
+    Livewire::test(Import::class, ['event' => $event])
+        ->set('file', $file)
+        ->assertCount('rows', 4)
+        ->assertSet('selected', [0, 1]);
+});
+
+it('imports nothing when one of the rows fails', function (): void {
+    Airport::factory()->create(['icao' => 'EHAM']);
+    Airport::factory()->create(['icao' => 'EGLL']);
+    $event = Event::factory()->create();
+
+    $file = importCsv(
+        "origin,destination,call_sign,ctot\n" .
+        "EHAM,EGLL,KLM01,14:30\n" .
+        "EGLL,EHAM,KLM02,invalid\n"
+    );
+
+    $component = Livewire::test(Import::class, ['event' => $event])
+        ->set('file', $file)
+        ->assertSet('selected', [0, 1]);
+
+    expect(fn () => $component->call('import'))->toThrow(InvalidArgumentException::class)
+        ->and(Booking::where('event_id', $event->id)->count())->toBe(0);
+});

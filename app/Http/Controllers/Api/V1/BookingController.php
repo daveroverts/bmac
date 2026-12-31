@@ -30,6 +30,8 @@ class BookingController extends Controller
      */
     public function show(Booking $booking): BookingResource
     {
+        abort_unless($booking->event->is_online, 404);
+
         $booking->loadMissing(['flights.airportDep', 'flights.airportArr', 'user', 'event']);
 
         return new BookingResource($booking);

@@ -79,6 +79,8 @@ Route::middleware(DeprecatedApiMiddleware::class)->group(function (): void {
     ));
 
     Route::get('/bookings/{booking}', function (Booking $booking): BookingResource {
+        abort_unless($booking->event->is_online, 404);
+
         $booking->loadMissing(['flights.airportDep', 'flights.airportArr', 'user', 'event']);
 
         return new BookingResource($booking);

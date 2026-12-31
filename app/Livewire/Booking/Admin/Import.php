@@ -7,6 +7,7 @@ use App\Enums\EventType;
 use App\Models\Event;
 use App\Services\AirportImporter;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Livewire\Component;
@@ -70,17 +71,19 @@ class Import extends Component
 
         $selected = array_map(intval(...), $this->selected);
 
-        foreach ($this->rows as $index => $row) {
-            if (! $row['valid']) {
-                continue;
-            }
+        DB::transaction(function () use ($createBooking, $selected): void {
+            foreach ($this->rows as $index => $row) {
+                if (! $row['valid']) {
+                    continue;
+                }
 
-            if (! in_array($index, $selected, true)) {
-                continue;
-            }
+                if (! in_array($index, $selected, true)) {
+                    continue;
+                }
 
-            $createBooking->handle($this->event, $row['data']);
-        }
+                $createBooking->handle($this->event, $row['data']);
+            }
+        });
 
         flashMessage('success', __('Flights imported'), __('Flights have been imported'));
 
@@ -156,17 +159,17 @@ class Import extends Component
     {
         if ($this->event->event_type_id == EventType::MULTIFLIGHTS->value) {
             return [
-                'airport_1' => 'exists:airports,icao',
-                'airport_2' => 'exists:airports,icao',
-                'airport_3' => 'exists:airports,icao',
+                'airport_1' => 'required|exists:airports,icao',
+                'airport_2' => 'required|exists:airports,icao',
+                'airport_3' => 'required|exists:airports,icao',
             ];
         }
 
         return [
-            'origin' => 'exists:airports,icao',
-            'destination' => 'exists:airports,icao',
+            'origin' => 'required|exists:airports,icao',
+            'destination' => 'required|exists:airports,icao',
             'track' => 'sometimes|nullable',
-            'oceanicFL' => 'sometimes|nullable|integer:3',
+            'fl' => 'sometimes|nullable|digits_between:1,3',
             'aircraft_type' => 'sometimes|nullable|max:4',
         ];
     }
