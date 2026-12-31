@@ -37,7 +37,7 @@ jobs:
       DB_PASSWORD: password
       BROADCAST_CONNECTION: log
       MAIL_MAILER: log
-      # CACHE_DRIVER: redis
+      # CACHE_STORE: redis
       # QUEUE_CONNECTION: redis
       # SESSION_DRIVER: redis
     services:
@@ -126,7 +126,7 @@ jobs:
       DB_PASSWORD: password
       BROADCAST_CONNECTION: log
       MAIL_MAILER: log
-      # CACHE_DRIVER: redis
+      # CACHE_STORE: redis
       # QUEUE_CONNECTION: redis
       # SESSION_DRIVER: redis
     services:
@@ -211,7 +211,7 @@ jobs:
     env:
       BROADCAST_CONNECTION: log
       MAIL_MAILER: log
-      # CACHE_DRIVER: redis
+      # CACHE_STORE: redis
       # QUEUE_CONNECTION: redis
       # SESSION_DRIVER: redis
       DB_CONNECTION: pgsql
