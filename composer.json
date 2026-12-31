@@ -37,10 +37,10 @@
         "laravel/sail": "^1.72",
         "mockery/mockery": "^1.6.15",
         "nunomaduro/collision": "^8.10.0",
-        "pestphp/pest": "^4.7.8",
-        "pestphp/pest-plugin-laravel": "^4.0",
-        "pestphp/pest-plugin-livewire": "^4.0",
-        "phpunit/phpunit": "^12.5.33",
+        "pestphp/pest": "^5.5",
+        "pestphp/pest-plugin-laravel": "^5.0",
+        "pestphp/pest-plugin-livewire": "^5.0",
+        "phpunit/phpunit": "^13.4.7",
         "rector/rector": "^2.9.4"
     },
     "autoload": {
