@@ -77,7 +77,10 @@ class AirportAdminController extends Controller
 
     public function destroy(Airport $airport): RedirectResponse
     {
-        if ($airport->flightsDep->isEmpty() && $airport->flightsArr->isEmpty()) {
+        if ($airport->flightsDep->isEmpty()
+            && $airport->flightsArr->isEmpty()
+            && $airport->eventDep->isEmpty()
+            && $airport->eventArr->isEmpty()) {
             $airport->delete();
             flashMessage('success', __('Done'), __(':airport has been deleted!', ['airport' => sprintf('%s [%s | %s]', $airport->name, $airport->icao, $airport->iata)]));
 
