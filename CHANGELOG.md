@@ -1,3 +1,13 @@
+## [6.2.2](https://github.com/daveroverts/bmac/compare/v6.2.1...v6.2.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **api:** return 404 for bookings of offline events ([0693bf4](https://github.com/daveroverts/bmac/commit/0693bf4f421046d8a3301e0135722e6a820efbae))
+* check that bookings have opened when reserving after login ([4a4f86d](https://github.com/daveroverts/bmac/commit/4a4f86d8b118c96160493b38ce0f1f2f5c6042c9))
+* do not delete airports that are used by an event ([03d1789](https://github.com/daveroverts/bmac/commit/03d1789c5d4cce4b229eb1ab6fc466246b83272a))
+* **import:** validate airports and FL, and import all rows or none ([3e291e6](https://github.com/daveroverts/bmac/commit/3e291e6854435828c7c31533bb20cd3821be4e07))
+
 ## [6.2.1](https://github.com/daveroverts/bmac/compare/v6.2.0...v6.2.1) (2026-11-16)
 
 
