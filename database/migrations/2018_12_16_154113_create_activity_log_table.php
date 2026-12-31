@@ -10,7 +10,7 @@ return new class () extends Migration {
      */
     public function up(): void
     {
-        Schema::create(config('activitylog.table_name'), function (Blueprint $table): void {
+        Schema::create('activity_log', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('log_name')->nullable();
             $table->text('description');
@@ -30,6 +30,6 @@ return new class () extends Migration {
      */
     public function down(): void
     {
-        Schema::dropIfExists(config('activitylog.table_name'));
+        Schema::dropIfExists('activity_log');
     }
 };
