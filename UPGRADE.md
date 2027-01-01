@@ -17,6 +17,28 @@ PHP 8.3 and 8.4 are no longer supported. Please upgrade to PHP 8.5 or higher, th
 Node 22 is no longer supported. The minimum is now Node 24, and the latest LTS (Node 26) is recommended.
 Run `npm ci` and `npm run build` after upgrading.
 
+### Activity Log
+
+`spatie/laravel-activitylog` has been upgraded from v4 to v5.
+
+Logging fails until the migration has run, which also breaks actions such as logging in and booking. Upgrade in maintenance mode:
+
+1. Run `php artisan down` and back up your database.
+2. Pull the new version and run `composer install`.
+3. Run `php artisan migrate`.
+4. Restart your queue workers with `php artisan queue:restart`, or `php artisan horizon:terminate` if you use Horizon.
+5. Run `php artisan up`.
+
+**What changed:**
+
+- A migration moves the recorded changes in the `activity_log` table from `properties` to the new `attribute_changes` column, and removes the unused `batch_uuid` column. Existing rows are kept.
+- Rename `ACTIVITY_LOGGER_ENABLED` to `ACTIVITYLOG_ENABLED` in your `.env` file.
+- The log now stores the old and new values of changed bookings, flights and events, and of changes to a user's admin rights. Admins can open the history of a booking or event from the bookings overview and the event page. Changes to admin rights are only in the `activity_log` table. Entries from before the upgrade do not have these values.
+- Logins, logouts, and changes to airports, links and FAQs are no longer logged.
+- Logged values can include a pilot's VATSIM ID. Entries are deleted after 365 days, which you can change with `clean_after_days` in `config/activitylog.php`.
+- `ACTIVITY_LOGGER_DB_CONNECTION` is no longer supported. If you set it, move the `activity_log` table to your default database before migrating.
+- If you added custom code that uses the package, or changed `config/activitylog.php`, follow the [package's upgrade guide](https://github.com/spatie/laravel-activitylog/blob/main/UPGRADING.md).
+
 ## Upgrading from v5 to v6
 
 ### Node 20 Support Dropped

@@ -64,14 +64,11 @@ class Import extends Component
     {
         abort_unless(auth()->user()?->isAdmin, 404);
 
-        activity()
-            ->by(auth()->user())
-            ->on($this->event)
-            ->log('Import triggered');
-
         $selected = array_map(intval(...), $this->selected);
 
-        DB::transaction(function () use ($createBooking, $selected): void {
+        $count = 0;
+
+        DB::transaction(function () use ($createBooking, $selected, &$count): void {
             foreach ($this->rows as $index => $row) {
                 if (! $row['valid']) {
                     continue;
@@ -82,7 +79,14 @@ class Import extends Component
                 }
 
                 $createBooking->handle($this->event, $row['data']);
+                $count++;
             }
+
+            activity()
+                ->by(auth()->user())
+                ->on($this->event)
+                ->withProperties(['count' => $count])
+                ->log('Import triggered');
         });
 
         flashMessage('success', __('Flights imported'), __('Flights have been imported'));

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Events;
 
 use App\Models\Booking;
+use App\Models\User;
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
@@ -17,7 +18,7 @@ class BookingConfirmed
     use InteractsWithSockets;
     use SerializesModels;
 
-    public function __construct(public Booking $booking)
+    public function __construct(public Booking $booking, public ?User $causer = null)
     {
         //
     }

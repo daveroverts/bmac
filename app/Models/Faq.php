@@ -2,9 +2,7 @@
 
 namespace App\Models;
 
-use Spatie\Activitylog\LogOptions;
 use Illuminate\Database\Eloquent\Model;
-use Spatie\Activitylog\Traits\LogsActivity;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
@@ -15,8 +13,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property string $answer
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \Spatie\Activitylog\Models\Activity> $activities
- * @property-read int|null $activities_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Event> $events
  * @property-read int|null $events_count
  * @method static \Database\Factories\FaqFactory factory($count = null, $state = [])
@@ -35,12 +31,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 class Faq extends Model
 {
     use HasFactory;
-    use LogsActivity;
-
-    public function getActivitylogOptions(): LogOptions
-    {
-        return LogOptions::defaults()->logOnlyDirty();
-    }
 
     public function events(): BelongsToMany
     {

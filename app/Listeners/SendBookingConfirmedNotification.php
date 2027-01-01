@@ -20,8 +20,9 @@ class SendBookingConfirmedNotification implements ShouldQueue
      */
     public function handle(BookingConfirmed $event): void
     {
+        // A queue worker has no signed-in user, and jobs queued before v7 have no causer.
         activity()
-            ->by(auth()->user())
+            ->by($event->causer ?? null)
             ->on($event->booking)
             ->log('Flight booked');
 

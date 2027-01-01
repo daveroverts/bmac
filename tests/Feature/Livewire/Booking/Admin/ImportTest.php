@@ -11,6 +11,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\SimpleExcel\SimpleExcelWriter;
 use Tests\TestCase;
 
@@ -72,7 +73,8 @@ it('imports only the selected valid rows', function (): void {
         ->call('import')
         ->assertRedirect(route('events.bookings.index', $event));
 
-    expect(Booking::where('event_id', $event->id)->count())->toBe(1);
+    expect(Booking::where('event_id', $event->id)->count())->toBe(1)
+        ->and(Activity::query()->where('description', 'Import triggered')->sole()->getProperty('count'))->toBe(1);
     $this->assertDatabaseHas('bookings', ['callsign' => 'KLM01']);
 });
 

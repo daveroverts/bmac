@@ -2,14 +2,14 @@
 
 namespace App\Models;
 
-use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Support\LogOptions;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Date;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Cviebrock\EloquentSluggable\Sluggable;
-use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -36,8 +36,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property bool $is_oceanic_event
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \Spatie\Activitylog\Models\Activity> $activities
- * @property-read int|null $activities_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \Spatie\Activitylog\Models\Activity> $activitiesAsSubject
+ * @property-read int|null $activities_as_subject_count
  * @property-read \App\Models\Airport|null $airportArr
  * @property-read \App\Models\Airport|null $airportDep
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Booking> $bookings
@@ -91,7 +91,27 @@ class Event extends Model
 
     public function getActivitylogOptions(): LogOptions
     {
-        return LogOptions::defaults()->logOnlyDirty();
+        return LogOptions::defaults()
+            ->logOnly([
+                'name',
+                'event_type_id',
+                'is_online',
+                'show_on_homepage',
+                'import_only',
+                'uses_times',
+                'multiple_bookings_allowed',
+                'is_oceanic_event',
+                'dep',
+                'arr',
+                'startEvent',
+                'endEvent',
+                'startBooking',
+                'endBooking',
+                'image_url',
+                'description',
+            ])
+            ->logOnlyDirty()
+            ->dontLogEmptyChanges();
     }
 
     /** @return HasMany<Booking, $this> */

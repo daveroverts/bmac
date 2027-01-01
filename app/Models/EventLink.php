@@ -2,9 +2,7 @@
 
 namespace App\Models;
 
-use Spatie\Activitylog\LogOptions;
 use Illuminate\Database\Eloquent\Model;
-use Spatie\Activitylog\Traits\LogsActivity;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
@@ -16,8 +14,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
  * @property string $url
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \Spatie\Activitylog\Models\Activity> $activities
- * @property-read int|null $activities_count
  * @property-read \App\Models\Event $event
  * @property-read \App\Models\AirportLinkType $type
  * @method static \Database\Factories\EventLinkFactory factory($count = null, $state = [])
@@ -37,12 +33,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 class EventLink extends Model
 {
     use HasFactory;
-    use LogsActivity;
-
-    public function getActivitylogOptions(): LogOptions
-    {
-        return LogOptions::defaults()->logOnlyDirty();
-    }
 
     public function event(): BelongsTo
     {

@@ -179,7 +179,6 @@ class LoginController extends Controller
 
     public function logout(): RedirectResponse
     {
-        activity()->log('Logout');
         auth()->logout();
 
         return to_route('home');

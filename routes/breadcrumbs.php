@@ -151,6 +151,18 @@ Breadcrumbs::for('admin.bookings.edit', function (Trail $trail, $booking): void 
     $trail->push('Edit Booking', route('admin.bookings.edit', $booking));
 });
 
+// Home > Admin > [Event] > Booking history
+Breadcrumbs::for('admin.bookings.history', function (Trail $trail, $booking): void {
+    $trail->parent('admin.events.show', event: $booking->event);
+    $trail->push('Booking history', route('admin.bookings.history', $booking));
+});
+
+// Home > Admin > [Event] > History
+Breadcrumbs::for('admin.events.history', function (Trail $trail, $event): void {
+    $trail->parent('admin.events.show', event: $event);
+    $trail->push('History', route('admin.events.history', $event));
+});
+
 // Home > Admin > [Event] > Auto-Assign FL / Route
 Breadcrumbs::for('admin.events.bookings.autoAssign.create', function (Trail $trail, $event): void {
     $trail->parent('admin.events.show', event: $event);

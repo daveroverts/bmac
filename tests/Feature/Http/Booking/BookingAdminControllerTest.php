@@ -8,6 +8,7 @@ use App\Models\Flight;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event as EventFacade;
+use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
 
 it('prevents non-admin users from accessing booking create form', function (): void {
@@ -653,4 +654,28 @@ it('rejects route assign when file exceeds max size', function (): void {
             'file' => $file,
         ])
         ->assertSessionHasErrors('file');
+});
+
+it('logs the number of slots created and deleted on the event', function (): void {
+    /** @var TestCase $this */
+    $event = Event::factory()->create();
+
+    $this->post(route('admin.bookings.store'), [
+        'id' => $event->id,
+        'bulk' => false,
+        'is_callsign_editable' => 1,
+        'is_actype_editable' => 1,
+        'dep' => $event->dep,
+        'arr' => $event->arr,
+    ])->assertRedirect(route('admin.events.bookings.index', $event));
+    Booking::factory()->create(['event_id' => $event->id]);
+    $this->delete(route('admin.events.bookings.destroyAll', $event))->assertRedirect();
+
+    $counts = Activity::query()
+        ->whereMorphedTo('subject', $event)
+        ->whereNull('event')
+        ->get()
+        ->mapWithKeys(fn (Activity $activity): array => [$activity->description => $activity->getProperty('count')]);
+
+    expect($counts->all())->toBe(['Slots created' => 1, 'Delete all bookings' => 2]);
 });

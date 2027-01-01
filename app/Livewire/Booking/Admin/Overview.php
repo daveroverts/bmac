@@ -3,6 +3,7 @@
 namespace App\Livewire\Booking\Admin;
 
 use App\Actions\Booking\BulkUpdateBookingsAction;
+use App\Actions\Booking\DeleteBookingAction;
 use App\Enums\BookingStatus;
 use App\Enums\EventType;
 use App\Events\BookingDeleted;
@@ -288,7 +289,7 @@ class Overview extends Component
 
         if ($this->emailTestMode) {
             try {
-                event(new EventBulkEmail($this->event, [...$request, 'testmode' => true], User::query()->whereKey(auth()->id())->get()));
+                event(new EventBulkEmail($this->event, [...$request, 'testmode' => true], User::query()->whereKey(auth()->id())->get(), auth()->user()));
                 $this->emailFeedback = __('Email has been sent to yourself');
             } catch (Throwable $throwable) {
                 report($throwable);
@@ -310,7 +311,7 @@ class Overview extends Component
 
         foreach ($users as $user) {
             try {
-                event(new EventBulkEmail($this->event, $request, new Collection([$user])));
+                event(new EventBulkEmail($this->event, $request, new Collection([$user]), auth()->user()));
             } catch (Throwable $throwable) {
                 report($throwable);
                 $this->emailFailed = true;
@@ -346,12 +347,12 @@ class Overview extends Component
         $users = $bookings->whereNotNull('user_id')->pluck('user')->unique('id')->values();
 
         DB::transaction(function () use ($bookings): void {
-            $bookings->each->delete();
+            $bookings->each(fn (Booking $booking) => resolve(DeleteBookingAction::class)->handle($booking, auth()->user()));
 
             activity()
                 ->by(auth()->user())
                 ->on($this->event)
-                ->withProperties(['count' => $bookings->count(), 'bookings' => $bookings->modelKeys()])
+                ->withProperties(['count' => $bookings->count()])
                 ->log('Delete selected bookings');
         });
 

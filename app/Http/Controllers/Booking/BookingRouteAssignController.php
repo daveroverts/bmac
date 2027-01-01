@@ -19,14 +19,14 @@ class BookingRouteAssignController extends Controller
 
     public function store(RouteAssign $request, Event $event): RedirectResponse
     {
+        $file = $request->file('file');
+        new FlightRouteAssign($event)->import($file);
+        Storage::delete($file);
+
         activity()
             ->by(auth()->user())
             ->on($event)
             ->log('Route assign triggered');
-
-        $file = $request->file('file');
-        new FlightRouteAssign($event)->import($file);
-        Storage::delete($file);
 
         flashMessage('success', __('Routes assigned'), __('Routes have been assigned to flights'));
 

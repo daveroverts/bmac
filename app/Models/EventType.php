@@ -7,14 +7,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
-use Spatie\Activitylog\LogOptions;
-use Spatie\Activitylog\Traits\LogsActivity;
 
 /**
  * @property int $id
  * @property string $name
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \Spatie\Activitylog\Models\Activity> $activities
- * @property-read int|null $activities_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Event> $events
  * @property-read int|null $events_count
  * @method static Builder<static>|EventType newModelQuery()
@@ -29,8 +25,6 @@ use Spatie\Activitylog\Traits\LogsActivity;
 #[\Illuminate\Database\Eloquent\Attributes\WithoutTimestamps]
 class EventType extends Model
 {
-    use LogsActivity;
-
     public const string CACHE_KEY_DROPDOWN = 'event_types.dropdown.v2';
 
     /**
@@ -57,11 +51,6 @@ class EventType extends Model
     public static function forDropdown(): Collection
     {
         return collect(Cache::remember(self::CACHE_KEY_DROPDOWN, now()->addHour(), fn (): array => static::pluck('name', 'id')->all()));
-    }
-
-    public function getActivitylogOptions(): LogOptions
-    {
-        return LogOptions::defaults()->logOnlyDirty();
     }
 
     public function events(): HasMany

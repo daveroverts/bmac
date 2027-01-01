@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Booking;
 
 use App\Actions\Booking\CreateBookingsAction;
+use App\Actions\Booking\DeleteBookingAction;
 use App\Actions\Booking\UpdateBookingAction;
 use App\Events\BookingDeleted;
 use App\Http\Controllers\Controller;
@@ -47,6 +48,14 @@ class BookingAdminController extends Controller
 
         $count = $action->handle($request, $event);
 
+        if ($count > 0) {
+            activity()
+                ->by(auth()->user())
+                ->on($event)
+                ->withProperties(['count' => $count])
+                ->log('Slots created');
+        }
+
         if ($request->bulk) {
             flashMessage('success', __('Done'), __(':count slots have been created!', ['count' => $count]));
         } else {
@@ -85,14 +94,14 @@ class BookingAdminController extends Controller
         return to_route('admin.events.bookings.index', $booking->event);
     }
 
-    public function destroy(Booking $booking): RedirectResponse
+    public function destroy(Booking $booking, DeleteBookingAction $action): RedirectResponse
     {
         if ($booking->event->endEvent >= now()) {
             if ($booking->user_id) {
                 event(new BookingDeleted($booking->event, $booking->user));
             }
 
-            $booking->delete();
+            $action->handle($booking, auth()->user());
             flashMessage('success', __('Booking deleted!'), __('Booking has been deleted.'));
 
             return to_route('admin.events.bookings.index', $booking->event);
@@ -111,12 +120,14 @@ class BookingAdminController extends Controller
             return back();
         }
 
+        $count = $event->bookings()->delete();
+
         activity()
             ->by(auth()->user())
             ->on($event)
+            ->withProperties(['count' => $count])
             ->log('Delete all bookings');
 
-        $event->bookings()->delete();
         flashMessage('success', __('Bookings deleted'), __('All bookings have been deleted'));
 
         return to_route('admin.events.index');

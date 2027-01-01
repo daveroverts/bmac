@@ -19,7 +19,9 @@
                                     | <a href="{{ route('events.bookings.index', $event) }}"
                                         title="Open slot table of the event">Slot table</a>
                                     | <a href="{{ route('admin.events.bookings.index', $event) }}"
-                                        title="Select, edit, email or delete bookings">Manage bookings</a></strong></div>
+                                        title="Select, edit, email or delete bookings">Manage bookings</a>
+                                    | <a href="{{ route('admin.events.history', $event) }}"
+                                        title="See what changed, and who changed it">History</a></strong></div>
                         </div>
                     </div>
 
