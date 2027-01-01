@@ -154,9 +154,7 @@
                     <th scope="col">{{ __('Status') }}</th>
                     <th scope="col">{{ __('Pilot') }}</th>
                     <th scope="col" class="d-none d-lg-table-cell">{{ __('Final info sent') }}</th>
-                    @if ($canChangeBookings)
-                        <th scope="col"><span class="visually-hidden">{{ __('Actions') }}</span></th>
-                    @endif
+                    <th scope="col"><span class="visually-hidden">{{ __('Actions') }}</span></th>
                 </tr>
             </thead>
             <tbody x-data="{
@@ -234,15 +232,16 @@
                                 <span class="text-muted">{{ __('Not sent') }}</span>
                             @endif
                         </td>
-                        @if ($canChangeBookings)
-                            <td class="text-end">
+                        <td class="text-end text-nowrap">
+                            <a href="{{ route('admin.bookings.history', $booking) }}" class="btn btn-outline-primary btn-sm"><i class="fa fa-history"></i> {{ __('History') }}</a>
+                            @if ($canChangeBookings)
                                 <a href="{{ route('admin.bookings.edit', $booking) }}" class="btn btn-outline-primary btn-sm"><i class="fa fa-edit"></i> {{ __('Edit') }}</a>
-                            </td>
-                        @endif
+                            @endif
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        @php($columnCount = 6 + ($isMultiFlights ? 2 : 2 + ($event->uses_times ? 2 : 0)) + ($canChangeBookings ? 1 : 0))
+                        @php($columnCount = 7 + ($isMultiFlights ? 2 : 2 + ($event->uses_times ? 2 : 0)))
                         <td colspan="{{ $columnCount }}" class="text-center py-4">
                             @if ($search !== '' || $status !== 'all')
                                 {{ __('No bookings match this search or filter.') }}

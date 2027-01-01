@@ -86,9 +86,24 @@ class Booking extends Model
         });
     }
 
+    /** @var list<string> */
+    protected static array $recordEvents = ['updated', 'deleted'];
+
     public function getActivitylogOptions(): LogOptions
     {
-        return LogOptions::defaults()->logOnlyDirty();
+        return LogOptions::defaults()
+            ->logOnly([
+                'event_id',
+                'user_id',
+                'status',
+                'callsign',
+                'acType',
+                'selcal',
+                'is_callsign_editable',
+                'is_actype_editable',
+            ])
+            ->logOnlyDirty()
+            ->dontLogEmptyChanges();
     }
 
     /**
@@ -194,6 +209,7 @@ class Booking extends Model
         return $this->belongsTo(User::class)->withDefault();
     }
 
+    /** @return HasMany<Flight, $this> */
     public function flights(): HasMany
     {
         return $this->hasMany(Flight::class)->orderBy('order_by');

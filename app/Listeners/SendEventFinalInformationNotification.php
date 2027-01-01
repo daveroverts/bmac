@@ -22,13 +22,8 @@ class SendEventFinalInformationNotification implements ShouldQueue
     {
         if ($event->testUser instanceof \App\Models\User) {
             activity()
-                ->by(auth()->user())
+                ->by($event->testUser)
                 ->on($event->booking)
-                ->withProperties(
-                    [
-                        'booking' => $event->booking,
-                    ]
-                )
                 ->log('Final Information E-mail test performed');
 
             $event->testUser->notify(new \App\Notifications\EventFinalInformation($event->booking));

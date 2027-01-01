@@ -9,8 +9,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
-use Spatie\Activitylog\Support\LogOptions;
-use Spatie\Activitylog\Models\Concerns\LogsActivity;
 
 /**
  * @property int $id
@@ -21,8 +19,6 @@ use Spatie\Activitylog\Models\Concerns\LogsActivity;
  * @property float|null $longitude
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \Spatie\Activitylog\Models\Activity> $activitiesAsSubject
- * @property-read int|null $activities_as_subject_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Event> $eventArr
  * @property-read int|null $event_arr_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Event> $eventDep
@@ -52,7 +48,6 @@ use Spatie\Activitylog\Models\Concerns\LogsActivity;
 class Airport extends Model
 {
     use HasFactory;
-    use LogsActivity;
 
     public const string CACHE_KEY_DROPDOWN = 'airports.dropdown.v2';
 
@@ -109,11 +104,6 @@ class Airport extends Model
                 ->orWhereRaw('LOWER(iata) LIKE ?', [$like])
                 ->orWhereRaw('LOWER(name) LIKE ?', [$like]);
         });
-    }
-
-    public function getActivitylogOptions(): LogOptions
-    {
-        return LogOptions::defaults()->logOnlyDirty();
     }
 
     public function flightsDep(): HasMany

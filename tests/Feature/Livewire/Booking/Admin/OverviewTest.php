@@ -16,6 +16,7 @@ use App\Notifications\EventBulkEmail;
 use Illuminate\Support\Facades\Event as Event_;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
+use Spatie\Activitylog\Models\Activity;
 
 function bookingWithFlight(Event $event, array $bookingAttributes = [], array $flightAttributes = []): Booking
 {
@@ -120,6 +121,7 @@ it('deletes selected bookings and notifies each affected pilot', function (): vo
     $this->assertDatabaseMissing('bookings', ['id' => $booked->id]);
     $this->assertDatabaseMissing('bookings', ['id' => $open->id]);
     $this->assertDatabaseHas('bookings', ['id' => $untouched->id]);
+    expect(Activity::query()->where('description', 'Booking deleted')->count())->toBe(2);
     Notification::assertSentTo($booked->user, BookingDeleted::class);
     Notification::assertNotSentTo($untouched->user, BookingDeleted::class);
 });

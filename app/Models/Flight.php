@@ -59,9 +59,25 @@ class Flight extends Model
     use HasFactory;
     use LogsActivity;
 
+    /** @var list<string> */
+    protected static array $recordEvents = ['updated', 'deleted'];
+
     public function getActivitylogOptions(): LogOptions
     {
-        return LogOptions::defaults()->logOnlyDirty();
+        return LogOptions::defaults()
+            ->logOnly([
+                'order_by',
+                'dep',
+                'arr',
+                'ctot',
+                'eta',
+                'route',
+                'notes',
+                'oceanicFL',
+                'oceanicTrack',
+            ])
+            ->logOnlyDirty()
+            ->dontLogEmptyChanges();
     }
 
     protected function formattedCtot(): Attribute

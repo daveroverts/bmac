@@ -33,6 +33,9 @@ Logging fails until the migration has run, which also breaks actions such as log
 
 - A migration moves the recorded changes in the `activity_log` table from `properties` to the new `attribute_changes` column, and removes the unused `batch_uuid` column. Existing rows are kept.
 - Rename `ACTIVITY_LOGGER_ENABLED` to `ACTIVITYLOG_ENABLED` in your `.env` file.
+- The log now stores the old and new values of changed bookings, flights and events, and of changes to a user's admin rights. Admins can open the history of a booking or event from the bookings overview and the event page. Changes to admin rights are only in the `activity_log` table. Entries from before the upgrade do not have these values.
+- Logins, logouts, and changes to airports, links and FAQs are no longer logged.
+- Logged values can include a pilot's VATSIM ID. Entries are deleted after 365 days, which you can change with `clean_after_days` in `config/activitylog.php`.
 - `ACTIVITY_LOGGER_DB_CONNECTION` is no longer supported. If you set it, move the `activity_log` table to your default database before migrating.
 - If you added custom code that uses the package, or changed `config/activitylog.php`, follow the [package's upgrade guide](https://github.com/spatie/laravel-activitylog/blob/main/UPGRADING.md).
 

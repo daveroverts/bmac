@@ -93,7 +93,7 @@ class BookingController extends Controller
         if ($booking->status === BookingStatus::RESERVED) {
             $booking->status = BookingStatus::BOOKED;
             $booking->save();
-            event(new BookingConfirmed($booking));
+            event(new BookingConfirmed($booking, auth()->user()));
             $hasRealMailDriver = ! in_array(config('mail.default'), ['log', 'array']);
             if ($hasRealMailDriver) {
                 $message = __('Your booking has been confirmed. You should shortly receive an email with your booking details. Be sure to also check your spam folder.');

@@ -9,9 +9,11 @@ use App\Http\Controllers\Faq\FaqEventController;
 use App\Http\Controllers\Booking\BookingController;
 use App\Http\Controllers\Event\EventAdminController;
 use App\Http\Controllers\Event\EventEmailController;
+use App\Http\Controllers\Event\EventHistoryController;
 use App\Http\Controllers\Airport\AirportAdminController;
 use App\Http\Controllers\Booking\BookingAdminController;
 use App\Http\Controllers\Booking\BookingExportController;
+use App\Http\Controllers\Booking\BookingHistoryController;
 use App\Http\Controllers\Booking\BookingImportController;
 use App\Http\Controllers\Booking\BookingAutoAssignController;
 use App\Http\Controllers\Booking\BookingRouteAssignController;
@@ -60,6 +62,8 @@ Route::middleware(['auth', 'can:admin'])->prefix('admin')->name('admin.')->group
 
     // Event-scoped routes
     Route::prefix('events/{event}')->name('events.')->group(function (): void {
+        Route::get('history', EventHistoryController::class)->name('history');
+
         // Event emails
         Route::prefix('emails')->name('emails.')->group(function (): void {
             Route::get('bulk', [EventEmailController::class, 'createBulk'])->name('bulk.create');
@@ -86,6 +90,7 @@ Route::middleware(['auth', 'can:admin'])->prefix('admin')->name('admin.')->group
     });
 
     // Booking resource (not event-scoped)
+    Route::get('bookings/{booking}/history', BookingHistoryController::class)->name('bookings.history');
     Route::resource('bookings', BookingAdminController::class)->except(['index', 'create', 'show']);
 });
 

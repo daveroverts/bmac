@@ -6,7 +6,10 @@
     <div class="row justify-content-center">
         <div class="col-md-8">
             <div class="card">
-                <div class="card-header">{{ $booking->event->name }} | {{ __('Edit Booking') }}</div>
+                <div class="card-header">
+                    {{ $booking->event->name }} | {{ __('Edit Booking') }}
+                    | <a href="{{ route('admin.bookings.history', $booking) }}">{{ __('History') }}</a>
+                </div>
 
                 <div class="card-body">
                     <x-form :action="route('admin.bookings.update', $booking)" method="PATCH">

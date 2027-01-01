@@ -91,7 +91,27 @@ class Event extends Model
 
     public function getActivitylogOptions(): LogOptions
     {
-        return LogOptions::defaults()->logOnlyDirty();
+        return LogOptions::defaults()
+            ->logOnly([
+                'name',
+                'event_type_id',
+                'is_online',
+                'show_on_homepage',
+                'import_only',
+                'uses_times',
+                'multiple_bookings_allowed',
+                'is_oceanic_event',
+                'dep',
+                'arr',
+                'startEvent',
+                'endEvent',
+                'startBooking',
+                'endBooking',
+                'image_url',
+                'description',
+            ])
+            ->logOnlyDirty()
+            ->dontLogEmptyChanges();
     }
 
     /** @return HasMany<Booking, $this> */

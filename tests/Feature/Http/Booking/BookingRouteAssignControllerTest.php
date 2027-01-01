@@ -2,9 +2,11 @@
 
 use App\Models\Booking;
 use App\Models\Event;
+use App\Models\Flight;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Activitylog\Models\Activity;
 
 it('stores route assignments from a valid CSV file', function (): void {
     /** @var Tests\TestCase $this */
@@ -70,4 +72,22 @@ it('redirects non-admin users when attempting to store route assignments', funct
     $this->actingAs($user)
         ->post(route('admin.events.bookings.routeAssign.store', $event), [])
         ->assertForbidden();
+});
+
+it('logs the route change without extending a reservation', function (): void {
+    /** @var Tests\TestCase $this */
+    $flight = Flight::factory()->create(['route' => 'OLD ROUTE']);
+    $event = $flight->booking->event;
+    $reservedAt = $flight->booking->updated_at->toDateTimeString();
+    $this->travel(5)->minutes();
+
+    Storage::fake();
+    $csvContent = "from,to,route,notes\n{$flight->airportDep->icao},{$flight->airportArr->icao},DCT HELEN,";
+    $this->post(route('admin.events.bookings.routeAssign.store', $event), [
+        'file' => UploadedFile::fake()->createWithContent('routes.csv', $csvContent),
+    ])->assertRedirect(route('events.bookings.index', $event));
+
+    expect(Activity::query()->whereMorphedTo('subject', $flight)->sole()->attribute_changes->all())
+        ->toEqual(['attributes' => ['route' => 'DCT HELEN'], 'old' => ['route' => 'OLD ROUTE']])
+        ->and($flight->booking->refresh()->updated_at->toDateTimeString())->toBe($reservedAt);
 });

@@ -1,7 +1,17 @@
 <?php
 
+use App\Events\BookingConfirmed;
+use App\Events\EventBulkEmail;
+use App\Events\EventFinalInformation;
+use App\Listeners\SendBookingConfirmedNotification;
+use App\Listeners\SendEventBulkEmailNotification;
+use App\Listeners\SendEventFinalInformationNotification;
 use App\Models\Airport;
+use App\Models\Booking;
+use App\Models\Event;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Schema;
 use Spatie\Activitylog\Models\Activity;
 
@@ -26,25 +36,59 @@ function storedJson(int $activityId, string $column): mixed
     return $json === null ? null : json_decode($json, true);
 }
 
-it('logs a model change without attribute values', function (): void {
-    $airport = Airport::factory()->create();
-    Activity::query()->delete();
+it('logs the old and new values of a changed booking', function (): void {
+    $booking = Booking::factory()->create(['callsign' => 'KLM1', 'acType' => 'B738'])->fresh();
 
-    $airport->update(['name' => 'Renamed Airport']);
+    $booking->update(['callsign' => 'KLM2']);
 
-    $activity = Activity::query()->sole();
-    expect($activity)
-        ->log_name->toBe('default')
-        ->description->toBe('updated')
-        ->event->toBe('updated')
-        ->and($activity->subject->is($airport))->toBeTrue()
-        ->and($activity->attribute_changes?->all() ?? [])->toBeEmpty()
-        ->and($activity->properties?->all() ?? [])->toBeEmpty();
+    $activity = Activity::query()->whereMorphedTo('subject', $booking)->sole();
+    expect($activity->event)->toBe('updated')
+        ->and($activity->causer->is(auth()->user()))->toBeTrue()
+        ->and($activity->attribute_changes->all())->toEqual([
+            'attributes' => ['callsign' => 'KLM2'],
+            'old' => ['callsign' => 'KLM1'],
+        ]);
+});
+
+it('keeps the values of a deleted booking', function (): void {
+    $booking = Booking::factory()->create(['callsign' => 'KLM1']);
+
+    $booking->delete();
+
+    $activity = Activity::query()->where('event', 'deleted')->sole();
+    expect($activity->subject_id)->toBe($booking->id)
+        ->and($activity->attribute_changes->get('old'))->toMatchArray(['callsign' => 'KLM1', 'event_id' => $booking->event_id]);
+});
+
+it('does not log a booking update without relevant changes', function (): void {
+    $booking = Booking::factory()->create()->fresh();
+
+    $booking->update(['final_information_email_sent_at' => now()]);
+
+    expect(Activity::query()->whereMorphedTo('subject', $booking)->exists())->toBeFalse();
+});
+
+it('only logs admin rights of a user', function (): void {
+    $user = User::factory()->create()->fresh();
+
+    $user->update(['email' => 'new@example.test']);
+
+    expect(Activity::query()->whereMorphedTo('subject', $user)->exists())->toBeFalse();
+
+    $user->forceFill(['isAdmin' => true])->save();
+    expect(Activity::query()->whereMorphedTo('subject', $user)->sole()->attribute_changes->all())
+        ->toEqual(['attributes' => ['isAdmin' => true], 'old' => ['isAdmin' => false]]);
+});
+
+it('does not log airports', function (): void {
+    Airport::factory()->create()->update(['name' => 'Renamed Airport']);
+
+    expect(Activity::query()->exists())->toBeFalse();
 });
 
 it('logs a manual activity with its subject, causer and properties', function (): void {
     $airport = Airport::factory()->create();
-    $user = App\Models\User::factory()->create();
+    $user = User::factory()->create();
     Activity::query()->delete();
 
     activity()->by($user)->on($airport)->withProperties(['count' => 3])->log('Export triggered');
@@ -57,6 +101,33 @@ it('logs a manual activity with its subject, causer and properties', function ()
         ->and($activity->causer->is($user))->toBeTrue()
         ->and($activity->getProperty('count'))->toBe(3);
 });
+
+it('logs who caused a queued action when nobody is signed in', function (string $listener, Closure $makeEvent, string $description): void {
+    Notification::fake();
+    $causer = User::factory()->create();
+    $event = unserialize(serialize($makeEvent($causer)));
+    auth()->logout();
+
+    resolve($listener)->handle($event);
+
+    expect(Activity::query()->where('description', $description)->sole()->causer?->is($causer))->toBeTrue();
+})->with([
+    'booking confirmed' => [
+        SendBookingConfirmedNotification::class,
+        fn (User $causer): BookingConfirmed => new BookingConfirmed(Booking::factory()->create(['user_id' => $causer->id]), $causer),
+        'Flight booked',
+    ],
+    'bulk email' => [
+        SendEventBulkEmailNotification::class,
+        fn (User $causer): EventBulkEmail => new EventBulkEmail(Event::factory()->create(), ['subject' => 'Subject', 'message' => 'Message'], User::query()->whereKey($causer->id)->get(), $causer),
+        'Bulk E-mail',
+    ],
+    'final information test' => [
+        SendEventFinalInformationNotification::class,
+        fn (User $causer): EventFinalInformation => new EventFinalInformation(Booking::factory()->create(), $causer),
+        'Final Information E-mail test performed',
+    ],
+]);
 
 it('moves v4 change data out of properties without losing rows', function (): void {
     Activity::query()->delete();

@@ -59,9 +59,17 @@ class User extends Authenticatable
     use LogsActivity;
     use Notifiable;
 
+    /** @var list<string> */
+    protected static array $recordEvents = ['updated'];
+
     public function getActivitylogOptions(): LogOptions
     {
-        return LogOptions::defaults()->logOnlyDirty();
+        return LogOptions::defaults()
+            ->logOnly([
+                'isAdmin',
+            ])
+            ->logOnlyDirty()
+            ->dontLogEmptyChanges();
     }
 
     /** @return HasMany<Booking, $this> */

@@ -62,7 +62,6 @@ class AuthenticationService
         );
 
         auth()->loginUsingId($data['cid'], true);
-        activity()->log('Login');
 
         return $account;
     }

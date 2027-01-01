@@ -2,9 +2,7 @@
 
 namespace App\Models;
 
-use Spatie\Activitylog\Support\LogOptions;
 use Illuminate\Database\Eloquent\Model;
-use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -18,8 +16,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \Spatie\Activitylog\Models\Activity> $activitiesAsSubject
- * @property-read int|null $activities_as_subject_count
  * @property-read \App\Models\Airport|null $airport
  * @property-read \App\Models\AirportLinkType|null $type
  * @method static \Database\Factories\AirportLinkFactory factory($count = null, $state = [])
@@ -43,13 +39,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class AirportLink extends Model
 {
     use HasFactory;
-    use LogsActivity;
     use SoftDeletes;
-
-    public function getActivitylogOptions(): LogOptions
-    {
-        return LogOptions::defaults()->logOnlyDirty();
-    }
 
     public function airport(): BelongsTo
     {

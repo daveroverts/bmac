@@ -24,7 +24,7 @@ class EventEmailController extends Controller
     public function sendBulk(SendEmail $request, Event $event): JsonResponse|RedirectResponse
     {
         if ($request->testmode) {
-            event(new EventBulkEmail($event, $request->validated(), User::query()->whereKey(auth()->id())->get()));
+            event(new EventBulkEmail($event, $request->validated(), User::query()->whereKey(auth()->id())->get(), auth()->user()));
 
             return response()->json(['success' => __('Email has been sent to yourself')]);
         }
@@ -34,7 +34,7 @@ class EventEmailController extends Controller
             $query->where('event_id', $event->id)
                 ->booked();
         })->get();
-        event(new EventBulkEmail($event, $request->validated(), $users));
+        event(new EventBulkEmail($event, $request->validated(), $users, auth()->user()));
         flashMessage('success', __('Done'), __('Bulk E-mail has been sent to :count people!', ['count' => $users->count()]));
 
         return to_route('admin.events.index');

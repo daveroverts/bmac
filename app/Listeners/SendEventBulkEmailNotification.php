@@ -22,8 +22,9 @@ class SendEventBulkEmailNotification implements ShouldQueue
     public function handle(EventBulkEmail $event): void
     {
         $log = isset($event->request['testmode']) ? 'Bulk E-mail test performed' : 'Bulk E-mail';
+        // A queue worker has no signed-in user, and jobs queued before v7 have no causer.
         activity()
-            ->by(auth()->user())
+            ->by($event->causer ?? null)
             ->on($event->event)
             ->withProperties(
                 [
