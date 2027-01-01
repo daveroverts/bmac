@@ -55,6 +55,33 @@ The deprecated unversioned API routes have been removed and now return a 404. Us
 
 The v1 booking responses do not include `full_name`, which the unversioned routes still returned.
 
+### Old Environment Variables Removed
+
+The fallbacks for the old variable names, kept since v5, have been removed. Rename these in your `.env` file **before** upgrading:
+
+| Old name | New name |
+|----------|----------|
+| `CACHE_DRIVER` | `CACHE_STORE` |
+| `QUEUE_DRIVER` | `QUEUE_CONNECTION` |
+| `BROADCAST_DRIVER` | `BROADCAST_CONNECTION` |
+| `DATABASE_URL` | `DB_URL` |
+| `MAIL_ENCRYPTION` | `MAIL_SCHEME` |
+
+> **Warning:** Old names are ignored without an error.
+>
+> - With only `QUEUE_DRIVER` set, the queue falls back to `sync`, so jobs run during the request instead of on your queue worker.
+> - With only `CACHE_DRIVER` set, the cache falls back to `file`.
+> - With only `BROADCAST_DRIVER` set, broadcasting is turned off.
+> - With only `DATABASE_URL` set, the app connects with the `DB_*` values instead, which may be a different database.
+
+`MAIL_SCHEME` takes different values than `MAIL_ENCRYPTION`:
+
+- `MAIL_ENCRYPTION=ssl` becomes `MAIL_SCHEME=smtps`.
+- `MAIL_ENCRYPTION=tls` becomes `MAIL_SCHEME=smtp`. STARTTLS is still used when the mail server supports it.
+- If `MAIL_SCHEME` is not set, port 465 uses `smtps` and every other port uses `smtp`.
+
+If you cache your config, run `php artisan config:cache` again after changing `.env`.
+
 ## Upgrading from v5 to v6
 
 ### Node 20 Support Dropped

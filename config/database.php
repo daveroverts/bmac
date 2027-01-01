@@ -37,8 +37,7 @@ return [
 
         'sqlite' => [
             'driver' => 'sqlite',
-            // TODO: Remove DATABASE_URL fallback once all .env files are updated
-            'url' => env('DB_URL', env('DATABASE_URL')),
+            'url' => env('DB_URL'),
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => env('DB_TABLE_PREFIX', ''),
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
@@ -50,8 +49,7 @@ return [
 
         'mysql' => [
             'driver' => 'mysql',
-            // TODO: Remove DATABASE_URL fallback once all .env files are updated
-            'url' => env('DB_URL', env('DATABASE_URL')),
+            'url' => env('DB_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3306'),
             'database' => env('DB_DATABASE', 'forge'),
@@ -70,8 +68,7 @@ return [
 
         'mariadb' => [
             'driver' => 'mariadb',
-            // TODO: Remove DATABASE_URL fallback once all .env files are updated
-            'url' => env('DB_URL', env('DATABASE_URL')),
+            'url' => env('DB_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3306'),
             'database' => env('DB_DATABASE', 'forge'),
@@ -90,8 +87,7 @@ return [
 
         'pgsql' => [
             'driver' => 'pgsql',
-            // TODO: Remove DATABASE_URL fallback once all .env files are updated
-            'url' => env('DB_URL', env('DATABASE_URL')),
+            'url' => env('DB_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '5432'),
             'database' => env('DB_DATABASE', 'forge'),
@@ -106,8 +102,7 @@ return [
 
         'sqlsrv' => [
             'driver' => 'sqlsrv',
-            // TODO: Remove DATABASE_URL fallback once all .env files are updated
-            'url' => env('DB_URL', env('DATABASE_URL')),
+            'url' => env('DB_URL'),
             'host' => env('DB_HOST', 'localhost'),
             'port' => env('DB_PORT', '1433'),
             'database' => env('DB_DATABASE', 'forge'),

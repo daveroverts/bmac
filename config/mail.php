@@ -40,8 +40,7 @@ return [
             'transport' => 'smtp',
             'host' => env('MAIL_HOST', '127.0.0.1'),
             'port' => env('MAIL_PORT', 587),
-            // TODO: Remove MAIL_ENCRYPTION fallback once all .env files are updated
-            'scheme' => env('MAIL_SCHEME', env('MAIL_ENCRYPTION', 'tls')),
+            'scheme' => env('MAIL_SCHEME'),
             'username' => env('MAIL_USERNAME'),
             'password' => env('MAIL_PASSWORD'),
             'timeout' => null,
