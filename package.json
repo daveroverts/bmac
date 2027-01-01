@@ -26,7 +26,7 @@
         "bootstrap": "^5.3.9",
         "bootswatch": "^5.3.8",
         "laravel-vite-plugin": "^3.2.2",
-        "sass": "^1.108.2",
+        "sass": "^2.3.0",
         "tinymce": "^8.12.0",
         "vite": "^8.4.6",
         "vite-plugin-static-copy": "^4.1.1"
