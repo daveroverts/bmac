@@ -22,7 +22,7 @@
         "livewire/livewire": "^4.4.14",
         "predis/predis": "^3.9.0",
         "sentry/sentry-laravel": "^4.32.0",
-        "spatie/laravel-activitylog": "^4.7",
+        "spatie/laravel-activitylog": "^5.1",
         "spatie/simple-excel": "^3.11.7",
         "tabuna/breadcrumbs": "^5.0"
     },
