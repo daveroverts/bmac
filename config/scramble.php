@@ -37,28 +37,6 @@ return [
             ## Versioning
 
             The current stable API is **v1**, available at `/api/v1/`.
-
-            ## Deprecated: unversioned routes
-
-            The legacy unversioned routes (`/api/events`, `/api/bookings`, `/api/airports`) are
-            **deprecated** and will be removed on **2026-12-31**. All responses from those routes
-            include the following headers as per [RFC 8594](https://httpwg.org/specs/rfc8594.html):
-
-            ```
-            Deprecation: true
-            Sunset: Wed, 31 Dec 2026 23:59:59 GMT
-            Link: <https://your-domain/api/v1>; rel="successor-version"
-            ```
-
-            Please migrate to the `/api/v1/` equivalents listed in this documentation.
-
-            ## Breaking changes
-
-            ### `full_name` removed from v1 booking responses
-
-            The `full_name` field has been removed from booking endpoints (`/api/v1/bookings/{booking}` and
-            `/api/v1/events/{event}/bookings`) as it felt unnecessary to expose. The legacy unversioned routes still
-            include `full_name` until their removal on **2026-12-31**.
             MD,
     ],
 

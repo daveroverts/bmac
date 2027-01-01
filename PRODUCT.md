@@ -34,7 +34,7 @@ BMAC is VATSIM-native and open source. Vatsim Connect login and flight-simulatio
 - Event types: one-way, citypair, fly-in, groupflight, and multiflights (limited to 2 flights per booking).
 - Slots can be imported or added manually, and routes can be assigned in bulk.
 - Airports and events can carry links for charts, briefing, scenery and similar material, shown to pilots after they book.
-- A read-only public JSON API is available at `/api/v1/`. The unversioned routes are deprecated and will be removed on 2026-12-31.
+- A read-only public JSON API is available at `/api/v1/`.
 - Stack is an existing Laravel, Livewire, Blade and Bootstrap application.
 - Division name, title, links and Bootstrap colours are set through `SITE_*` and `BOOTSTRAP_COLOR_*` environment values, and colours are compiled at build time.
 - Event descriptions are staff-authored rich text, and event images are optional. Designs must hold up with variable content.

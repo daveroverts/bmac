@@ -39,6 +39,22 @@ Logging fails until the migration has run, which also breaks actions such as log
 - `ACTIVITY_LOGGER_DB_CONNECTION` is no longer supported. If you set it, move the `activity_log` table to your default database before migrating.
 - If you added custom code that uses the package, or changed `config/activitylog.php`, follow the [package's upgrade guide](https://github.com/spatie/laravel-activitylog/blob/main/UPGRADING.md).
 
+### Unversioned API Removed
+
+The deprecated unversioned API routes have been removed and now return a 404. Use the `/api/v1` routes instead:
+
+| Removed | Replacement |
+|---------|-------------|
+| `/api/events` | `/api/v1/events` |
+| `/api/events/upcoming/{limit?}` | `/api/v1/events/upcoming/{limit?}` |
+| `/api/events/{event}` | `/api/v1/events/{event}` |
+| `/api/events/{event}/bookings` | `/api/v1/events/{event}/bookings` |
+| `/api/bookings/{booking}` | `/api/v1/bookings/{booking}` |
+| `/api/airports` | `/api/v1/airports` |
+| `/api/airports/{airport}` | `/api/v1/airports/{airport}` |
+
+The v1 booking responses do not include `full_name`, which the unversioned routes still returned.
+
 ## Upgrading from v5 to v6
 
 ### Node 20 Support Dropped
