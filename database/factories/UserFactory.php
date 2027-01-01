@@ -18,6 +18,7 @@ class UserFactory extends Factory
      *
      * @var string
      */
+    #[\Override]
     protected $model = User::class;
 
     /**

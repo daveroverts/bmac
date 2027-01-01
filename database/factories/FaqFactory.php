@@ -17,6 +17,7 @@ class FaqFactory extends Factory
      *
      * @var string
      */
+    #[\Override]
     protected $model = Faq::class;
 
     /**

@@ -26,9 +26,9 @@ class BookingExportController extends Controller
             ->log('Export triggered');
 
         return match ($format) {
-            'vatcan-csv' => (new VatcanSlotsExport($event))->downloadCsv('vatcan-slots.csv'),
-            'vatcan-json' => (new VatcanSlotsExport($event))->downloadJson('vatcan-slots.json'),
-            default => (new BookingsExport($event))->download('bookings.csv'),
+            'vatcan-csv' => new VatcanSlotsExport($event)->downloadCsv('vatcan-slots.csv'),
+            'vatcan-json' => new VatcanSlotsExport($event)->downloadJson('vatcan-slots.json'),
+            default => new BookingsExport($event)->download('bookings.csv'),
         };
     }
 }

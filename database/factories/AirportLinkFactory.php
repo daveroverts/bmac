@@ -18,6 +18,7 @@ class AirportLinkFactory extends Factory
      *
      * @var string
      */
+    #[\Override]
     protected $model = AirportLink::class;
 
     /**

@@ -6,7 +6,7 @@ use App\Notifications\BookingChanged;
 
 function renderBookingChangedMail(Booking $booking, array $changes): string
 {
-    return (string) (new BookingChanged($booking, collect($changes)))
+    return (string) new BookingChanged($booking, collect($changes))
         ->toMail($booking->user)
         ->render();
 }
