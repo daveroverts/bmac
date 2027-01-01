@@ -220,9 +220,6 @@ Base URL: `/api/v1`
 
 Interactive documentation is available at `/docs/api`.
 
-> **Note:** The `full_name` field has been removed from v1 booking responses
-> (`/api/v1/bookings/{booking}` and `/api/v1/events/{event}/bookings`) as it felt unnecessary to expose.
-
 ## Queue worker / Laravel Horizon
 
 If you're not using `sync` as `QUEUE_CONNECTION`, you need to run a queue worker,

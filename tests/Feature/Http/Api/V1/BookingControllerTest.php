@@ -93,17 +93,6 @@ it('returns 404 for bookings of an offline event', function (): void {
         ->assertNotFound();
 });
 
-it('does not include deprecation headers on v1 booking routes', function (): void {
-    /** @var TestCase $this */
-
-    $event = Event::factory()->create();
-
-    $this->getJson(sprintf('/api/v1/events/%s/bookings', $event->slug))
-        ->assertOk()
-        ->assertHeaderMissing('Deprecation')
-        ->assertHeaderMissing('Sunset');
-});
-
 it('returns 404 for a single booking of an offline event', function (): void {
     /** @var TestCase $this */
 

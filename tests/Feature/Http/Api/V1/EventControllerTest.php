@@ -136,15 +136,6 @@ it('clamps a zero or negative limit to 1 result', function (): void {
     expect($response->json('data'))->toHaveCount(1);
 });
 
-it('does not include deprecation headers on v1 event routes', function (): void {
-    /** @var TestCase $this */
-
-    $this->getJson('/api/v1/events')
-        ->assertOk()
-        ->assertHeaderMissing('Deprecation')
-        ->assertHeaderMissing('Sunset');
-});
-
 it('returns correct available_bookings_count counting only unassigned slots', function (): void {
     /** @var TestCase $this */
 

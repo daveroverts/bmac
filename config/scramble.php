@@ -37,13 +37,6 @@ return [
             ## Versioning
 
             The current stable API is **v1**, available at `/api/v1/`.
-
-            ## Breaking changes
-
-            ### `full_name` removed from v1 booking responses
-
-            The `full_name` field has been removed from booking endpoints (`/api/v1/bookings/{booking}` and
-            `/api/v1/events/{event}/bookings`) as it felt unnecessary to expose.
             MD,
     ],
 

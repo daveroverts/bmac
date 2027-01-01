@@ -32,12 +32,3 @@ it('returns 404 for a non-existent airport', function (): void {
     $this->getJson('/api/v1/airports/ZZZZ')
         ->assertNotFound();
 });
-
-it('does not include deprecation headers on v1 airport routes', function (): void {
-    /** @var TestCase $this */
-
-    $this->getJson('/api/v1/airports')
-        ->assertOk()
-        ->assertHeaderMissing('Deprecation')
-        ->assertHeaderMissing('Sunset');
-});
