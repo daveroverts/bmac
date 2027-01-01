@@ -1,3 +1,40 @@
+# [7.0.0](https://github.com/daveroverts/bmac/compare/v6.2.2...v7.0.0) (2027-01-01)
+
+
+### Build System
+
+* **deps:** require PHP 8.5 ([65d5dee](https://github.com/daveroverts/bmac/commit/65d5deed1c5043a19072322f8aac4a3e8d0cb194))
+* **deps:** upgrade spatie/laravel-activitylog to v5 ([fc3cc58](https://github.com/daveroverts/bmac/commit/fc3cc5881d0924f2a6a604b1c1f621d66055d02c))
+* require Node 24 ([1f200e4](https://github.com/daveroverts/bmac/commit/1f200e4ddc341e6019c1ef9c5bb398c0166a1319))
+
+
+### Code Refactoring
+
+* **config:** remove the fallbacks for old .env names ([cf69bc1](https://github.com/daveroverts/bmac/commit/cf69bc1115dce2d0282f528c447a9aef453a41ba))
+
+
+### Features
+
+* **activitylog:** record what changed and show booking and event history ([b6e510b](https://github.com/daveroverts/bmac/commit/b6e510b846484b57183f51561eb4b7719ca81cdc))
+* **api:** remove the deprecated unversioned routes ([759871a](https://github.com/daveroverts/bmac/commit/759871a3e4b0ba4472533b16efe7a5f9e49007d6))
+
+
+### BREAKING CHANGES
+
+* **config:** CACHE_DRIVER, QUEUE_DRIVER, BROADCAST_DRIVER, DATABASE_URL and MAIL_ENCRYPTION are no longer read. Use CACHE_STORE, QUEUE_CONNECTION, BROADCAST_CONNECTION, DB_URL and MAIL_SCHEME.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+* **api:** The unversioned API routes (/api/events, /api/bookings and /api/airports) are removed. Use /api/v1 instead.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+* **deps:** Run the migrations after upgrading. ACTIVITY_LOGGER_DB_CONNECTION is no longer supported.
+* Node 22 is no longer supported. Node 24 or higher is required.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+* **deps:** PHP 8.3 and 8.4 are no longer supported. PHP 8.5 or higher is required.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+
 ## [6.2.2](https://github.com/daveroverts/bmac/compare/v6.2.1...v6.2.2) (2026-12-31)
 
 
