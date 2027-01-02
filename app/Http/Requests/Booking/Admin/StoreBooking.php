@@ -25,9 +25,9 @@ class StoreBooking extends Request
             'route' => ['sometimes', 'nullable'],
             'dep' => ['nullable', 'exists:airports,id'],
             'arr' => ['nullable', 'exists:airports,id'],
-            'start' => ['sometimes', 'date_format:H:i'],
-            'end' => ['sometimes', 'date_format:H:i'],
-            'separation' => ['sometimes', 'numeric', 'min:1'],
+            'start' => ['required_if_accepted:bulk', 'date_format:H:i'],
+            'end' => ['required_if_accepted:bulk', 'date_format:H:i'],
+            'separation' => ['required_if_accepted:bulk', 'numeric', 'min:1'],
             'oceanicFL' => ['sometimes', 'nullable', 'integer:3'],
             'notes' => ['nullable'],
         ];

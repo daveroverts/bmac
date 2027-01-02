@@ -366,6 +366,28 @@ it('creates bulk slots only within the requested time range on an event past mid
     ]],
 ]);
 
+it('requires the time range and separation for bulk slots', function (bool|string $bulk): void {
+    /** @var TestCase $this */
+    $admin = User::factory()->admin()->create();
+    $event = Event::factory()->create();
+
+    $this->actingAs($admin)
+        ->post(route('admin.bookings.store'), [
+            'id' => $event->id,
+            'bulk' => $bulk,
+            'is_callsign_editable' => true,
+            'is_actype_editable' => true,
+            'dep' => $event->airportDep->id,
+            'arr' => $event->airportArr->id,
+        ])
+        ->assertSessionHasErrors(['start', 'end', 'separation']);
+
+    expect(Booking::where('event_id', $event->id)->count())->toBe(0);
+})->with([
+    'form value' => ['1'],
+    'boolean' => [true],
+]);
+
 it('allows admin users to update a booking', function (): void {
     /** @var TestCase $this */
 
