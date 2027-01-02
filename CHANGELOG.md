@@ -1,3 +1,15 @@
+# [7.1.0](https://github.com/daveroverts/bmac/compare/v7.0.0...v7.1.0) (2027-01-02)
+
+
+### Bug Fixes
+
+* **bookings:** require start, end and separation for bulk slots ([f698196](https://github.com/daveroverts/bmac/commit/f698196b32abf9aa973a55e22de02dd21f909e98))
+
+
+### Features
+
+* **bookings:** support decimal separation and slots per hour ([a7d12cb](https://github.com/daveroverts/bmac/commit/a7d12cb12ec4adc48c5445f05c5aa576834ccd47))
+
 # [7.0.0](https://github.com/daveroverts/bmac/compare/v6.2.2...v7.0.0) (2027-01-01)
 
 
