@@ -57,26 +57,87 @@
                         </div>
 
                         @if ($bulk)
-                            <x-forms.form-group inline>
-                                <x-forms.input name="start" type="time" :value="old('start', $event->startEvent->format('H:i'))">
-                                    <x-slot:label>
-                                        <i class="fa fa-clock"></i> Start
-                                    </x-slot:label>
-                                    <x-slot:append>
-                                        z
-                                    </x-slot:append>
-                                </x-forms.input>
-                                <x-forms.input name="end" type="time" :value="old('end', $event->endEvent->format('H:i'))">
-                                    <x-slot:label>
-                                        <i class="fa fa-clock"></i> End
-                                    </x-slot:label>
-                                    <x-slot:append>
-                                        z
-                                    </x-slot:append>
-                                </x-forms.input>
+                            <div x-data="{
+                                summary: '',
+                                field(name) {
+                                    return $root.querySelector(`[name=${name}]`);
+                                },
+                                separationSeconds() {
+                                    return Math.round(Number(this.field('separation').value) * 60);
+                                },
+                                fillSlotsPerHour() {
+                                    const seconds = this.separationSeconds();
+                                    this.field('slots_per_hour').value = seconds > 0 ? Number((3600 / seconds).toFixed(2)) : '';
+                                },
+                                fillSeparation() {
+                                    const slotsPerHour = Number(this.field('slots_per_hour').value);
+                                    this.field('separation').value = slotsPerHour > 0 ? Number((60 / slotsPerHour).toFixed(4)) : '';
+                                },
+                                minutes(name) {
+                                    const [hours, minutes] = this.field(name).value.split(':').map(Number);
+                                    return hours * 60 + minutes;
+                                },
+                                zulu(minutes) {
+                                    const pad = (number) => String(number).padStart(2, '0');
+                                    return `${pad(Math.floor(minutes / 60) % 24)}:${pad(minutes % 60)}z`;
+                                },
+                                summarize() {
+                                    const start = this.minutes('start');
+                                    const end = this.minutes('end');
+                                    const seconds = this.separationSeconds();
 
-                                <x-forms.input name="separation" type="number" :label="__('Separation (in minutes)')" />
-                            </x-forms.form-group>
+                                    if (Number.isNaN(start) || Number.isNaN(end) || seconds < 60) {
+                                        this.summary = '';
+                                        return;
+                                    }
+
+                                    {{-- Keep in step with CreateBookingsAction::createBulk() --}}
+                                    const range = (end - start + (end < start ? 24 * 60 : 0)) * 60;
+                                    const intervals = Math.floor(range / seconds);
+
+                                    this.summary = @js(__('Slots to create: up to :count, from :first to :last. Slots that already exist are skipped.'))
+                                        .replace(':count', intervals + 1)
+                                        .replace(':first', this.zulu(start))
+                                        .replace(':last', this.zulu(start + Math.round(intervals * seconds / 60)));
+                                },
+                            }"
+                                x-init="fillSlotsPerHour(); summarize()"
+                                x-on:input="
+                                    if ($event.target.name === 'separation') fillSlotsPerHour();
+                                    if ($event.target.name === 'slots_per_hour') fillSeparation();
+                                    summarize();
+                                ">
+                                <x-forms.form-group inline>
+                                    <x-forms.input name="start" type="time" :value="old('start', $event->startEvent->format('H:i'))">
+                                        <x-slot:label>
+                                            <i class="fa fa-clock"></i> Start
+                                        </x-slot:label>
+                                        <x-slot:append>
+                                            z
+                                        </x-slot:append>
+                                    </x-forms.input>
+                                    <x-forms.input name="end" type="time" :value="old('end', $event->endEvent->format('H:i'))">
+                                        <x-slot:label>
+                                            <i class="fa fa-clock"></i> End
+                                        </x-slot:label>
+                                        <x-slot:append>
+                                            z
+                                        </x-slot:append>
+                                    </x-forms.input>
+                                </x-forms.form-group>
+
+                                <x-forms.form-group inline>
+                                    <x-forms.input name="separation" type="number" min="1" step="any" :label="__('Separation (in minutes)')"
+                                        aria-describedby="separation-help" />
+                                    <x-forms.input name="slots_per_hour" type="number" min="0" max="60" step="any" :label="__('Slots per hour')"
+                                        aria-describedby="separation-help" />
+                                    <x-slot:help>
+                                        <span id="separation-help">{{ __('Fill in either one, the other is calculated for you. Decimals are allowed.') }}</span>
+                                    </x-slot:help>
+                                </x-forms.form-group>
+
+                                <p class="mb-3" aria-live="polite" x-text="summary"></p>
+                            </div>
                         @else
                             <x-forms.form-group inline>
                                 <x-forms.input name="ctot" type="time" input-group-class="pe-2">

@@ -366,6 +366,65 @@ it('creates bulk slots only within the requested time range on an event past mid
     ]],
 ]);
 
+it('creates bulk slots with a decimal separation', function (string $separation, int $expectedCount, array $expectedFirstTimes, string $expectedLastTime): void {
+    /** @var TestCase $this */
+    $admin = User::factory()->admin()->create();
+    $event = Event::factory()->create([
+        'startEvent' => '2026-07-15 22:00:00',
+        'endEvent' => '2026-07-15 23:00:00',
+    ]);
+
+    $this->actingAs($admin)
+        ->post(route('admin.bookings.store'), [
+            'id' => $event->id,
+            'bulk' => true,
+            'is_callsign_editable' => true,
+            'is_actype_editable' => true,
+            'dep' => $event->airportDep->id,
+            'arr' => $event->airportArr->id,
+            'start' => '22:00',
+            'end' => '23:00',
+            'separation' => $separation,
+        ])
+        ->assertRedirect(route('admin.events.bookings.index', $event));
+
+    $times = Flight::whereHas('booking', fn ($query) => $query->where('event_id', $event->id))
+        ->orderBy('ctot')
+        ->get()
+        ->map(fn (Flight $flight): string => $flight->ctot->format('H:i:s'));
+
+    expect($times)->toHaveCount($expectedCount)
+        ->and($times->unique())->toHaveCount($expectedCount)
+        ->and($times->take(5)->all())->toBe($expectedFirstTimes)
+        ->and($times->last())->toBe($expectedLastTime);
+})->with([
+    '96 seconds' => ['1.6', 38, ['22:00:00', '22:02:00', '22:03:00', '22:05:00', '22:06:00'], '22:59:00'],
+    '36 per hour, two decimals' => ['1.67', 37, ['22:00:00', '22:02:00', '22:03:00', '22:05:00', '22:07:00'], '23:00:00'],
+    '36 per hour, four decimals' => ['1.6667', 37, ['22:00:00', '22:02:00', '22:03:00', '22:05:00', '22:07:00'], '23:00:00'],
+]);
+
+it('rejects a bulk separation below one minute', function (): void {
+    /** @var TestCase $this */
+    $admin = User::factory()->admin()->create();
+    $event = Event::factory()->create();
+
+    $this->actingAs($admin)
+        ->post(route('admin.bookings.store'), [
+            'id' => $event->id,
+            'bulk' => true,
+            'is_callsign_editable' => true,
+            'is_actype_editable' => true,
+            'dep' => $event->airportDep->id,
+            'arr' => $event->airportArr->id,
+            'start' => '22:00',
+            'end' => '23:00',
+            'separation' => '0.5',
+        ])
+        ->assertSessionHasErrors('separation');
+
+    expect(Booking::where('event_id', $event->id)->count())->toBe(0);
+});
+
 it('requires the time range and separation for bulk slots', function (bool|string $bulk): void {
     /** @var TestCase $this */
     $admin = User::factory()->admin()->create();
@@ -387,6 +446,22 @@ it('requires the time range and separation for bulk slots', function (bool|strin
     'form value' => ['1'],
     'boolean' => [true],
 ]);
+
+it('only offers slots per hour when adding timeslots in bulk', function (): void {
+    /** @var TestCase $this */
+    $admin = User::factory()->admin()->create();
+    $event = Event::factory()->create();
+
+    $this->actingAs($admin)
+        ->get(route('admin.events.bookings.create', ['event' => $event, 'bulk' => 1]))
+        ->assertOk()
+        ->assertSeeHtml('name="slots_per_hour"');
+
+    $this->actingAs($admin)
+        ->get(route('admin.events.bookings.create', $event))
+        ->assertOk()
+        ->assertDontSeeHtml('name="slots_per_hour"');
+});
 
 it('allows admin users to update a booking', function (): void {
     /** @var TestCase $this */

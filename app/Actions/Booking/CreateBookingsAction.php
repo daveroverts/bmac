@@ -30,7 +30,7 @@ class CreateBookingsAction
     {
         $eventStart = $event->resolveSlotTime($request->start);
         $eventEnd = $event->resolveTimeAfter($request->end, $eventStart);
-        $separation = $request->separation * 60;
+        $separation = (int) round($request->separation * 60);
         $count = 0;
 
         for (; $eventStart <= $eventEnd; $eventStart->addSeconds($separation)) {
